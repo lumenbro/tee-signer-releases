@@ -1,0 +1,31 @@
+[package]
+name = "tee-signer"
+version = "2.4.0"
+edition = "2021"
+description = "Phala TEE Stellar transaction signer — hardware-rooted key derivation + policy enforcement"
+
+[dependencies]
+# Async runtime + HTTP server
+tokio = { version = "1", features = ["full"] }
+axum = "0.7"
+
+# Crypto
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+sha2 = "0.10"
+
+# Stellar XDR — transaction decoding for policy enforcement
+stellar-xdr = { version = "21", default-features = false, features = ["curr", "std"] }
+
+# Encoding
+hex = "0.4"
+base64 = "0.22"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+codegen-units = 1

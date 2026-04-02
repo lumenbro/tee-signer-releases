@@ -1,0 +1,24 @@
+services:
+  tee-signer:
+    image: ubuntu:22.04
+    ports:
+      - "3000:3000"
+    environment:
+      - AUTH_SECRET=${AUTH_SECRET}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -e
+        echo "=== TEE Signer v2 bootstrap ==="
+        apt-get update -qq && apt-get install -yqq ca-certificates curl >/dev/null 2>&1
+        echo "Downloading binary..."
+        curl -fsSL -o /usr/local/bin/tee-signer https://github.com/lumenbro/tee-signer-releases/releases/download/v2.4.0/tee-signer
+        chmod +x /usr/local/bin/tee-signer
+        echo "Binary downloaded, size: $(stat -c%s /usr/local/bin/tee-signer) bytes"
+        echo "Checking dstack socket..."
+        ls -la /var/run/dstack.sock || echo "WARNING: dstack.sock not found!"
+        echo "Starting tee-signer..."
+        exec /usr/local/bin/tee-signer
+    volumes:
+      - /var/run/dstack.sock:/var/run/dstack.sock
+    restart: unless-stopped
